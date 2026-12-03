@@ -339,9 +339,9 @@ if hash mysql 2> /dev/null; then
 fi
 
 # define configuration path for ncurses on linux
-if ! is_darwin; then
+if ! is_darwin && ! is_gentoo; then
   export TERMINFO="$XDG_DATA_HOME/terminfo"
-  export TERMINFO_DIRS="$TERMINFO_DIRS:$XDG_DATA_HOME/terminfo"
+  export TERMINFO_DIRS="${TERMINFO_DIRS:+$TERMINFO_DIRS:}$XDG_DATA_HOME/terminfo"
 fi
 
 # define configuration path for tree-sitter
