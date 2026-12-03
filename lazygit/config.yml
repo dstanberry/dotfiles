@@ -33,17 +33,6 @@ gui:
   showCommandLog: true
   skipDiscardChangeWarning: false
   skipStashWarning: true
-  authorColors:
-    "Demaro Stanberry": "#89b8c4"
-    "*": cyan
-  branchColorPatterns:
-    "feat/.+": "#d08770"
-    "feature/.+": "#d08770"
-    "fix/.+": "#9d6066"
-  branchColors:
-    "main": "#76627a"
-    "master": "#76627a"
-    "develop": "#6c7086"
   commitLength:
     show: true
   theme:
@@ -64,6 +53,13 @@ gui:
       - default
     cherryPickedCommitFgColor:
       - magenta
+    authorColors:
+      "Demaro Stanberry": "#89b8c4"
+      "*": cyan
+    branchColorPatterns:
+      "feat/.+": "#d08770"
+      "feature/.+": "#d08770"
+      "fix/.+": "#9d6066"
 customCommands:
   - key: "d"
     command: "git diff {{.SelectedFile.Name}}"
