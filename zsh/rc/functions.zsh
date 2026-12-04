@@ -52,18 +52,6 @@ fd() {
   command fd -H "$@"
 }
 
-# fuzzy search for files in the current directory and open in (n)vim
-fe() {
-  IFS=$'\n' files=($(fzf \
-    --tmux=90%\
-    --query="$1" \
-    --multi \
-    --select-1 \
-    --exit-0 \
-    --preview '(bat --style=numbers {} || cat {} || tree -C {}) | head -200'))
-  [[ -n "$files" ]] && ${EDITOR:-vim} "${files[@]}"
-}
-
 # fix corrupt history file
 fix_hist() {
   mv "${XDG_CACHE_HOME}"/zsh/history "${XDG_CACHE_HOME}"/zsh/hist_corrupt

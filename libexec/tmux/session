@@ -55,7 +55,7 @@ _pick_directory() {
 
   _get_session_dirs | fzf \
     --height='100%' \
-    --reverse --header='Create/Open Session' \
+    --reverse --border-label ' Sessions ' \
   --preview '(glow -s dark {1}/README.md || \
           bat --style=plain {1}/README.md || \
           cat {1}/README.md || \
@@ -91,13 +91,14 @@ _toggle_float() {
   fi
 }
 
-_next_session() {
+_switch_session() {
+  local direction="$1"
   if not_in_tmux; then
     echo "command only available within tmux" >&2
     return 1
   fi
   local -a available_clients
-  local current_client next_index=0
+  local current_client target_index
   available_clients=("${(@f)$(tmux list-sessions -F '#S' | grep -v '^float-repl')}")
   current_client="$(tmux display-message -p -F '#{session_name}')"
   [[ $current_client == float-repl ]] && {
@@ -105,39 +106,29 @@ _next_session() {
     return 0
   }
   (( ${#available_clients[@]} == 1 )) && {
-    tmux display-message "Can't switch to next client"
+    tmux display-message "Can't switch to $direction client"
     return 0
   }
-  for idx in {1..$(( ${#available_clients[@]} ))}; do
-    [[ ${available_clients[$idx]} == "$current_client" ]] && next_index=$((idx + 1))
-  done
-  (( next_index > ${#available_clients[@]} )) && next_index=1
-  tmux switch-client -t "${available_clients[$next_index]}"
-}
-
-_previous_session() {
-  if not_in_tmux; then
-    echo "command only available within tmux" >&2
-    return 1
+  if [[ $direction == next ]]; then
+    target_index=0
+  else
+    target_index=${#available_clients[@]}
   fi
-  local -a available_clients
-  local current_client next_index
-  available_clients=("${(@f)$(tmux list-sessions -F '#S' | grep -v '^float-repl')}")
-  current_client="$(tmux display-message -p -F '#{session_name}')"
-  [[ $current_client == float-repl ]] && {
-    tmux display-message 'Client switch not allowed in this session'
-    return 0
-  }
-  (( ${#available_clients[@]} == 1 )) && {
-    tmux display-message "Can't switch to previous client"
-    return 0
-  }
-  next_index=${#available_clients[@]}
   for idx in {1..$(( ${#available_clients[@]} ))}; do
-    [[ ${available_clients[$idx]} == "$current_client" ]] && next_index=$((idx - 1))
+    if [[ ${available_clients[$idx]} == "$current_client" ]]; then
+      if [[ $direction == next ]]; then
+        target_index=$((idx + 1))
+      else
+        target_index=$((idx - 1))
+      fi
+    fi
   done
-  (( next_index <= 0 )) && next_index=$(( ${#available_clients[@]} ))
-  tmux switch-client -t "${available_clients[next_index]}"
+  if [[ $direction == next ]]; then
+    (( target_index > ${#available_clients[@]} )) && target_index=1
+  else
+    (( target_index <= 0 )) && target_index=${#available_clients[@]}
+  fi
+  tmux switch-client -t "${available_clients[$target_index]}"
 }
 
 # --------------------------- Argument Parse ------------------------ #
@@ -147,8 +138,8 @@ if (( $# == 0 )); then
 elif (( $# == 1 )); then
   case "$1" in
     new) dir=$(_pick_directory); [[ -z "$dir" ]] && exit 0 ;;
-    next) _next_session && exit 0 ;;
-    previous) _previous_session && exit 0 ;;
+    next) _switch_session next && exit 0 ;;
+    previous) _switch_session previous && exit 0 ;;
     show-scrollback) _show_scrollback && exit 0 ;;
     toggle-float) _toggle_float; exit $? ;;
     *)
