@@ -22,34 +22,43 @@ fi
   # <...> - interact with github pull requests in the current repository
   fzf-gh-pr-widget() {
     fzf --ansi --height="100%" \
-      --info inline --reverse --header-lines 4 \
+      --border-label ' Pull Requests ' --header-lines 4 \
       --preview 'GH_FORCE_TTY=$FZF_PREVIEW_COLUMNS gh pr view --comments {1}' \
-      --preview-window up:border-down \
+      --preview-window up \
       --bind 'start:preview(echo Loading pull requests ...)+reload:GH_FORCE_TTY=95% gh pr list --limit=1000' \
       --bind 'load:transform:(( FZF_TOTAL_COUNT )) || echo become:echo No pull requests' \
-      --bind 'ctrl-o:execute-silent:gh pr view --web {1}' \
+      --bind 'alt-b:execute-silent:gh pr view --web {1}' \
       --bind 'enter:become:gh pr checkout {1}' \
-      --footer 'Press Enter to checkout / CTRL-O to open in browser / CTRL-V to open in eitor' "$@"
+      --footer 'Press Enter to checkout / ALT-B to open in browser' "$@"
   }
 
   # <CTRL-F> - recursively search the current directory for a provided pattern
   fzf-rg-widget() {
-    rm -f /tmp/rg-fzf-{r,f}
-    RG_PREFIX="rg --column --line-number --no-heading --color=always --smart-case "
-    INITIAL_QUERY="${*:-}"
-    fzf --ansi --height="100%" \
-      --disabled --query "$INITIAL_QUERY" \
-      --bind "start:reload($RG_PREFIX {q})+unbind(ctrl-r)" \
-      --bind "change:reload:sleep 0.1; $RG_PREFIX {q} || true" \
-      --bind "ctrl-f:unbind(change,ctrl-f)+change-prompt(fzf )+enable-search+rebind(ctrl-r)+transform-query(echo {q} > /tmp/rg-fzf-r; cat /tmp/rg-fzf-f)" \
-      --bind "ctrl-r:unbind(ctrl-r)+change-prompt(ripgrep )+disable-search+reload($RG_PREFIX {q} || true)+rebind(change,ctrl-f)+transform-query(echo {q} > /tmp/rg-fzf-f; cat /tmp/rg-fzf-r)" \
-      --bind 'enter:become(nvim {1} +{2})' \
-      --color "hl:-1:underline,hl+:-1:underline:reverse" \
-      --prompt 'ripgrep ' \
-      --delimiter : \
-      --preview 'bat --style=numbers {1} --highlight-line {2}' \
-      --preview-window 'up,60%,border-bottom,+{2}+3/3,~3' \
-      --footer '╱ CTRL-R (ripgrep mode) ╱ CTRL-F (fzf mode) ╱'
+    local state rg="${CONFIG_HOME}/libexec/fzf/rg"
+    state=$(mktemp -d) || return 1
+    touch "$state"/{live,query.live,query.fuzzy}
+    {
+      fzf --ansi --height="100%" --multi \
+        --disabled --query "${*:-}" \
+        --border-label " Grep 󰐰 " \
+        --bind "start:reload($rg $state search {q})" \
+        --bind "change:reload:sleep 0.1; $rg $state search {q}" \
+        --bind "ctrl-g:transform:$rg $state toggle live" \
+        --bind "alt-h:transform:$rg $state toggle hidden" \
+        --bind "alt-i:transform:$rg $state toggle ignored" \
+        --bind "alt-r:transform:$rg $state toggle literal" \
+        --bind 'ctrl-a:select-all' \
+        --bind 'ctrl-q:become(nvim -q {+f} -c copen)' \
+        --bind 'enter:become(nvim {1} +{2})' \
+        --color "hl:-1:underline,hl+:-1:underline:reverse" \
+        --prompt 'ripgrep ' \
+        --delimiter : \
+        --preview 'bat --style=numbers {1} --highlight-line {2}' \
+        --preview-window 'up,60%,+{2}+3/3,~3' \
+        --footer '╱ CTRL-G (ripgrep/fzf) ╱ ALT-H (hidden) ╱ ALT-I (ignored) ╱ ALT-R (literal) ╱'
+    } always {
+      rm -rf -- "$state"
+    }
   }
 
   zle     -N            fzf-rg-widget
@@ -57,63 +66,30 @@ fi
   bindkey -M vicmd '^F' fzf-rg-widget
   bindkey -M viins '^F' fzf-rg-widget
 
+  # <CTRL-T> - open the selected files in $EDITOR, <CTRL-Y> inserts them into the command line instead
+  fzf-file-open-widget() {
+    local -a selection
+    selection=("${(@Q)${(z)$(__fzf_select --expect=ctrl-y)}}")
+    local -a files=(${selection[2,-1]})
+    if [[ $selection[1] == ctrl-y ]]; then
+      LBUFFER+="${(j: :)${(q)files}} "
+    elif (( $#files )); then
+      zle -I
+      ${EDITOR:-vim} "${files[@]}" < /dev/tty
+    fi
+    zle reset-prompt
+  }
+
+  zle     -N            fzf-file-open-widget
+  bindkey -M emacs '^T' fzf-file-open-widget
+  bindkey -M vicmd '^T' fzf-file-open-widget
+  bindkey -M viins '^T' fzf-file-open-widget
+
   # <CTRL-P> - start a tmux session at the selected directory
   fzf-session-widget() {
-    local -a project_dirs worktree_dirs
-    local selected_dir session_name res_a res_b
-
-    _get_worktrees() {
-      local repo="$1" list
-      [[ -d $repo ]] || return 0
-      if [[ -d $repo/worktrees || -d $repo/.git/worktrees ]]; then
-        list=$(git -C "$repo" worktree list 2>/dev/null | awk '{print $1}')
-        [[ -n $list ]] || return 0
-        print -rl -- $list
-      fi
-    }
-    for d in "$HOME"/Git/*; do
-      [[ -d $d ]] || continue
-      while IFS= read -r w; do worktree_dirs+="$w"; done < <(_get_worktrees "$d")
-    done
-    for d in "$HOME"/Projects/*/*; do
-      [[ -d $d ]] || continue
-      project_dirs+="$d"
-      while IFS= read -r w; do worktree_dirs+="$w"; done < <(_get_worktrees "$d")
-    done
-    res_a=$(find -L "$HOME/Git" "$HOME/Projects" -maxdepth 1 -type d 2>/dev/null)
-    res_b=$(find -L "${XDG_CONFIG_HOME}" ${project_dirs:+"${project_dirs[@]}"} \
-      ${worktree_dirs:+"${worktree_dirs[@]}"} -maxdepth 0 -type d 2>/dev/null)
-    {
-      selected_dir=$(
-        printf "%s\n%s\n" "$res_a" "$res_b" | sort -V | uniq |
-        fzf --height=100% --reverse \
-          --header 'Create/Open Session' \
-          --preview '(glow -s dark {1}/README.md ||
-            bat --style=plain {1}/README.md || cat {1}/README.md ||
-            eza -lh --color=always --icons --git {1} ||
-        ls -lh {1}) 2> /dev/null'
-      )
-      if [ -z "$selected_dir" ]; then
-        zle redisplay
-        return 0
-      fi
-      session_name=$(basename "$selected_dir" | tr . _)
-      [ -n "$session_name" ] || return 1
-      } always {
-      zle reset-prompt
-    }
-    (
-      exec </dev/tty; exec <&1;
-      if [ -z "$TMUX" ]; then
-        tmux new-session -As "$session_name" -c "$selected_dir" >/dev/null || tmux
-      else
-        if ! tmux list-sessions | sed -E 's/:.*$//' | grep -q "^$session_name$"; then
-          (TMUX='' tmux new-session -Ad -s "$session_name" -c "$selected_dir")
-        fi
-        tmux switch-client -t "$session_name"
-      fi
-      unset project_dirs worktree_dirs res_a res_b selected_dir session_name
-    )
+    zle -I
+    "${CONFIG_HOME}/libexec/tmux/session" new </dev/tty >/dev/tty
+    zle reset-prompt
   }
 
   zle     -N            fzf-session-widget

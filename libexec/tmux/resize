@@ -27,7 +27,7 @@ main_left=$(tmux display-message -t "${win}.1" -p '#{pane_left}')
 [ "$main_left" -ne 0 ] && exit 0
 
 floor_pct=65
-win_width=$(tmux display-message -t "$win" -p '#{window_width}')
+window_width=$(tmux display-message -t "$win" -p '#{window_width}')
 floor_cols=$(( window_width * floor_pct / 100 ))
 
 main_width=$(tmux display-message -t "${win}.1" -p '#{pane_width}')

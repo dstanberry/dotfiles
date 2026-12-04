@@ -7,7 +7,10 @@ aliases:
   diff: pr diff
   mine: pr list --author @me
   review: |
-    !zsh -ci fzf-gh-pr-widget
+    !case "$(uname -s)" in
+      MINGW*|MSYS*|CYGWIN*) pwsh -NoLogo -Command Invoke-FuzzyPullRequest ;;
+      *) zsh -ci fzf-gh-pr-widget ;;
+    esac
   repos: |
     !gh api --paginate graphql -f owner="$1" -f query='
       query($owner: String!, $per_page: Int = 100, $endCursor: String) {

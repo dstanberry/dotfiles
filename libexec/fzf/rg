@@ -1,0 +1,79 @@
+#!/usr/bin/env zsh
+
+zmodload zsh/nearcolor
+
+state=$1
+action=$2
+shift 2
+
+typeset -A rg_flags=(hidden --hidden ignored --no-ignore literal --fixed-strings)
+typeset -A badges=(hidden h ignored i literal R)
+typeset -A palette
+typeset -a rg_colors
+
+for token in ${(z)FZF_DEFAULT_OPTS}; do
+  [[ $token =~ '^--color=([a-z+-]+):(#[0-9a-fA-F]{6})(:.*)?$' ]] && palette[$match[1]]=$match[2]
+done
+
+rgb() {
+  local hex=${1#\#}
+  print -rn -- "0x${hex[1,2]},0x${hex[3,4]},0x${hex[5,6]}"
+}
+
+[[ -n $palette[fg] ]] && rg_colors+=(path:fg:$(rgb $palette[fg]))
+[[ -n $palette[info] ]] && rg_colors+=(line:fg:$(rgb $palette[info]) column:fg:$(rgb $palette[info]))
+[[ -n $palette[hl] ]] && rg_colors+=(match:fg:$(rgb $palette[hl]) match:style:bold)
+
+active_flags() {
+  local name
+  for name in ${(k)rg_flags}; do
+    [[ -e $state/$name ]] && print -r -- $rg_flags[$name]
+  done
+}
+
+badge() {
+  if [[ -n $palette[input-border] && -n $palette[bg] ]]; then
+    print -Pn "%B%K{$palette[input-border]}%F{$palette[bg]} $1 %f%k%b"
+  else
+    print -Pn "%S $1 %s"
+  fi
+}
+
+label() {
+  local text=" Grep"
+  local name
+  [[ -e $state/live ]] && text+=" 󰐰"
+  for name in hidden ignored literal; do
+    [[ -e $state/$name ]] && text+=" $(badge $badges[$name])"
+  done
+  print -rn -- "$text "
+}
+
+reload="reload(${0:a} $state search {q})"
+
+case $action in
+  search)
+    rg --column --line-number --no-heading --color=always --smart-case ${rg_colors/#/--colors=} ${(f)"$(active_flags)"} -- "$1"
+    exit 0
+    ;;
+  toggle)
+    case $1 in
+      live)
+        if [[ -e $state/live ]]; then
+          print -rn -- "$FZF_QUERY" > $state/query.live
+          rm $state/live
+          print -rn -- "unbind(change)+change-prompt(fzf )+enable-search+transform-query(cat $state/query.fuzzy)"
+        else
+          print -rn -- "$FZF_QUERY" > $state/query.fuzzy
+          touch $state/live
+          print -rn -- "rebind(change)+change-prompt(ripgrep )+disable-search+transform-query(cat $state/query.live)+$reload"
+        fi
+        ;;
+      *)
+        if [[ -e $state/$1 ]]; then rm $state/$1; else touch $state/$1; fi
+        print -rn -- "$reload"
+        ;;
+    esac
+    print -rn -- "+change-border-label($(label))"
+    ;;
+esac

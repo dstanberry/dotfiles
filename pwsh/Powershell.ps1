@@ -89,6 +89,7 @@ $null = New-Module ds {
 		"Get-GitStashes"
 		"Invoke-CustomFuzzyEdit"
 		"Invoke-FuzzyGrep"
+		"Invoke-FuzzyPullRequest"
 		"Invoke-ProjectSwitcher"
 		"Set-LocationEx"
 		"Invoke-EvalCache"
