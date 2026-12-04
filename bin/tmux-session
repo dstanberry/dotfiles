@@ -56,7 +56,7 @@ _pick_directory() {
   _get_session_dirs | fzf \
     --height='100%' \
     --reverse --header='Create/Open Session' \
-    --preview '(glow -s dark {1}/README.md || \
+  --preview '(glow -s dark {1}/README.md || \
           bat --style=plain {1}/README.md || \
           cat {1}/README.md || \
           eza -lh --color=always --icons --git {1} || \
@@ -71,13 +71,23 @@ _show_scrollback() {
 }
 
 _toggle_float() {
-  local current
-  current="$(tmux display-message -p -F '#{session_name}')"
-  if [[ $current == float-repl ]]; then
-    tmux detach-client
-  else
-    tmux popup -d '#{pane_current_path}' -xC -yC -w90% -h80% \
-      -E "tmux attach -t float-repl || tmux new -s float-repl" || true
+  local target_pane new_pane_id
+  target_pane=$(tmux list-panes -F '#{pane_id} #{@is_float_repl}' | awk '$2=="1" {print $1}')
+  if [[ -n $target_pane ]]; then
+    tmux kill-pane -t "$target_pane"
+    return
+  fi
+  if ! new_pane_id=$(tmux new-pane -O -P -F '#{pane_id}' \
+      -c '#{pane_current_path}' \
+      -x 90% -y 80% -X 5% -Y 10% \
+      "env -u TMUX tmux new-session -A -s float-repl" 2>&1); then
+    tmux display-message "float-repl: new pane failed: $new_pane_id"
+    return 1
+  fi
+  if [[ $new_pane_id != %* ]] || ! tmux set-option -p -t "$new_pane_id"  @is_float_repl 1; then
+    [[ $new_pane_id == %* ]] && tmux kill-pane -t "$new_pane_id"
+    tmux display-message "float-repl: could not tag float pane (got '$new_pane_id')"
+    return 1
   fi
 }
 
@@ -140,7 +150,7 @@ elif (( $# == 1 )); then
     next) _next_session && exit 0 ;;
     previous) _previous_session && exit 0 ;;
     show-scrollback) _show_scrollback && exit 0 ;;
-    toggle-float) _toggle_float && exit 0 ;;
+    toggle-float) _toggle_float; exit $? ;;
     *)
       echo "'$1' is not a supported argument at this time" >&2
       exit 1 ;;

@@ -9,10 +9,18 @@ tmux list-panes -t "$win" >/dev/null 2>&1 || exit 0
 count=$(tmux list-panes -t "$win" | wc -l)
 [ "$count" -le 1 ] && exit 0
 
+# only act on windows whose first name is claude code.
+# Match the process name (claude, claude.exe) or the title glyph claude sets:
+#  U+002A or U+2733 when idle, U+2800-28FF while working.
+main_cmd=$(tmux display-message -t "${win}.1" -p '#{pane_current_command}' 2>/dev/null) || exit 0
 main_title=$(tmux display-message -t "${win}.1" -p '#{pane_title}' 2>/dev/null) || exit 0
-case "$main_title" in
-  "*"*) ;;
-  *) exit 0 ;;
+case "$main_cmd" in
+  claude*) ;;
+  *)
+    case "$main_title" in
+      *⠁*|*⠂*|*⠄*|*⡀*|*⢀*|*⣀*|*⣠*|*⣰*|*⣸*|*⣿*) ;;
+      *) exit 0 ;;
+    esac ;;
 esac
 
 main_left=$(tmux display-message -t "${win}.1" -p '#{pane_left}')
@@ -23,6 +31,6 @@ win_width=$(tmux display-message -t "$win" -p '#{window_width}')
 floor_cols=$(( window_width * floor_pct / 100 ))
 
 main_width=$(tmux display-message -t "${win}.1" -p '#{pane_width}')
-if [ "$min_width" -lt "$floor_cols" ]; then
+if [ "$main_width" -lt "$floor_cols" ]; then
   tmux resize-pane -t "${win}.1" -x "$floor_cols" 2>/dev/null || true
 fi
