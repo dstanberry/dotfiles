@@ -35,7 +35,7 @@ return {
       return {
         signs = { enabled = true, icon = ds.icons.misc.ArrowCollapseRight },
         cli = {
-          mux = { enabled = true, backend = "tmux" },
+          mux = { enabled = true, backend = "tmux", dump = 20000 },
           prompts = {
             analyze = "Perform a code review of the following for quality, security and maintainability:\n- {buffers}",
             analyze_this = "Perform a code review of the following for quality, security and maintainability:\n- {file|this}",
@@ -46,6 +46,7 @@ return {
           },
           tools = {
             amazon_q = { cmd = { "amazon_q" } },
+            claude = { env = { CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN = "1" } },
           },
         },
       }
