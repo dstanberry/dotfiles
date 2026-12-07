@@ -1,0 +1,142 @@
+#!/usr/bin/env zsh
+
+# switch the color theme of this machine; without a name, pick one with fzf
+# (or re-apply the stored one when there is no fzf or terminal).
+# usage: ds-theme [name]
+
+emulate -L zsh
+setopt err_exit no_unset pipe_fail
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+fpath=("$config/zsh/site-functions" $fpath)
+# +X loads it now, so that a missing helper fails before anything is written
+autoload -Uz +X print_status
+
+die() {
+  print_status error ds-theme "$1"
+  exit 1
+}
+
+(( $# <= 1 )) || die "usage: ds-theme [name]"
+(( $+commands[git] && $+commands[jq] )) || die "git and jq are required"
+
+dotenv="$config/dotenv.json"
+legacy="$config/nvim/dotenv.json"
+
+[[ -e $dotenv || ! -e $legacy ]] || die "dotenv.json has moved; run: mv ${(q)legacy} ${(q)dotenv}"
+
+if [[ -e $dotenv ]]; then
+  jq -es 'length == 1 and (.[0] | type == "object")' "$dotenv" &> /dev/null \
+    || die "$dotenv is not a valid JSON object"
+fi
+
+if (( $# )); then
+  name="$1"
+elif [[ -e $dotenv ]]; then
+  name="$(jq -r '.theme // "kdark"' "$dotenv")"
+else
+  name=kdark
+fi
+store=$#
+
+if (( ! $# && $+commands[fzf] )) && [[ -t 0 && -t 1 ]]; then
+  themes=("$config"/nvim/colors/*.lua(N:t:r))
+  # list the stored theme first, so that <enter> re-applies it
+  (( ${themes[(Ie)$name]} )) && themes=("$name" ${themes:#$name})
+  name="$(print -rl -- $themes | fzf --border-label ' Themes ')" || {
+    (( $? == 130 )) && exit 0
+    die "fzf failed"
+  }
+  store=1
+fi
+
+# a theme exists when nvim has a colorscheme for it; other apps without it stay on kdark
+[[ $name =~ '^[a-z0-9]+(-[a-z0-9]+)*$' ]] || die "invalid theme name: ${(V)name}"
+[[ -f $config/nvim/colors/$name.lua ]] || die "unsupported theme: $name"
+
+typeset -A assets
+assets=(
+  bat "bat/themes/$name.tmTheme"
+  btop "btop/themes/$name.theme"
+  eza "eza/$name.yml"
+  ghostty "ghostty/themes/$name"
+  kitty "kitty/$name.conf"
+)
+
+missing=()
+for app in ${(ko)assets}; do
+  [[ -f $config/$assets[$app] ]] || missing+=($app)
+done
+
+# delta themes are sections of the included gitconfig files rather than files of their own
+git config -f "$config/git/gitconfig" --includes --get-regexp "^delta\.$name\." &> /dev/null \
+  || missing+=(delta)
+
+has() { (( ! ${missing[(Ie)$1]} )) }
+
+# written in place to keep the file mode and any symlink intact
+if (( store )); then
+  if [[ -e $dotenv ]]; then
+    json="$(jq --arg theme "$name" '.theme = $theme' "$dotenv")"
+    print -r -- "$json" >| "$dotenv"
+  else
+    (umask 077 && jq -n --arg theme "$name" '{theme: $theme}' >| "$dotenv")
+  fi
+fi
+
+# delta
+if has delta; then
+  git config -f "$config/git/theme.local.gitconfig" delta.decorations.features "$name"
+else
+  command rm -f "$config/git/theme.local.gitconfig"
+fi
+
+# ghostty
+if has ghostty; then
+  print -r -- "theme = $name" >| "$config/ghostty/theme.local"
+else
+  command rm -f "$config/ghostty/theme.local"
+fi
+
+# kitty
+if has kitty; then
+  print -r -- "include $name.conf" >| "$config/kitty/theme.local.conf"
+else
+  command rm -f "$config/kitty/theme.local.conf"
+fi
+
+# btop and eza always need a theme file to point at
+has btop && target="$name" || target=kdark
+command ln -sfn "$target.theme" "$config/btop/themes/current.theme"
+
+has eza && target="$name" || target=kdark
+command ln -sfn "$target.yml" "$config/eza/theme.yml"
+
+# persist DS_THEME for every new zsh, leaving other lines of .zshenv untouched
+zshenv="${ZDOTDIR:-$config/zsh}/.zshenv"
+line="export DS_THEME=$name"
+content=""
+if [[ -e $zshenv ]]; then
+  # a builtin read: aliases in .zshenv apply here too; non-zero at end of file is expected
+  IFS= read -r -d '' content < "$zshenv" || true
+fi
+
+lines=("${(@ps:\n:)content}")
+if (( ${lines[(I)export DS_THEME=*]} )); then
+  lines=("${(@)lines/#export DS_THEME=*/$line}")
+  content="${(pj:\n:)lines}"
+else
+  [[ -n $content && $content != *$'\n' ]] && content+=$'\n'
+  content+="$line"$'\n'
+fi
+print -rn -- "$content" >| "$zshenv"
+
+print_status ok ds-theme "theme set to $name"
+(( $#missing )) && print_status info ds-theme "no $name theme for: ${(j:, :)${(@o)missing}} (using kdark)"
+
+actual="$(env -i HOME="$HOME" zsh -c 'print -r -- ${DS_THEME-}')" || actual=""
+if [[ $actual != "$name" ]]; then
+  print_status warn ds-theme "a new zsh does not get DS_THEME=$name; it may not read $zshenv"
+fi
+
+print_status info ds-theme "run 'exec zsh', restart tmux if running (popups keep old colors) and reload ghostty/kitty"

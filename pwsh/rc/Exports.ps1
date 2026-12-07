@@ -2,11 +2,21 @@ $env:CONFIG_HOME = "$HOME\.config"
 $env:CACHE_HOME = "$env:TEMP"
 $env:DATA_HOME = "$env:APPDATA"
 
+# define DS_THEME (persisted as a User variable by Set-DsTheme)
+if (-not $env:DS_THEME) { $env:DS_THEME = "kdark" }
+
 # define the default editor
 $env:EDITOR = "nvim"
 
 # define configuration path for bat
 $env:BAT_CONFIG_PATH = "$env:CONFIG_HOME\bat\bat.conf"
+$env:BAT_THEME = $null
+if (Test-Path -PathType Leaf "$env:CONFIG_HOME\bat\themes\$env:DS_THEME.tmTheme") {
+	$env:BAT_THEME = $env:DS_THEME
+}
+
+# define configuration path for eza
+$env:EZA_CONFIG_DIR = "$env:CONFIG_HOME\eza"
 
 # define location of claude code configuration
 $env:CLAUDE_CONFIG_DIR = "$env:CONFIG_HOME\claude"
@@ -166,6 +176,12 @@ $fzf_tokyonight_storm = "
 --color=spinner:#ff007c
 "
 
+# define the fzf palette for the active theme
+$fzf_theme = Get-Variable -Name "fzf_$($env:DS_THEME -replace '-', '_')" -ValueOnly -ErrorAction SilentlyContinue
+if (-not $fzf_theme) {
+	$fzf_theme = $fzf_kdark
+}
+
 # define default options for fzf
 $env:FZF_DEFAULT_OPTS = "
 --ansi
@@ -190,7 +206,7 @@ $env:FZF_DEFAULT_OPTS = "
 --marker=''
 --scrollbar='▌▐'
 --color=dark
-$fzf_kdark
+$fzf_theme
 "
 
 # define default behaviour for ctrl-t

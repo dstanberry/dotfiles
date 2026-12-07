@@ -29,8 +29,11 @@ ai/_memory/*
 
 angular/
 
+btop/themes/current.theme
 configstore
 dlv/
+
+dotenv.json
 
 dotnet/*
 dotnet/.dotnet/
@@ -38,19 +41,22 @@ dotnet/.nuget/NuGet/*
 dotnet/.nuget/packages/
 !dotnet/.nuget/NuGet/NuGet.Config.tmpl
 
+eza/theme.yml
 gh/hosts.yml
+ghostty/theme.local
 git/config
+git/theme.local.gitconfig
 github-copilot/
 go/telemetry/
 hammerspoon/hs/
 htop/
 iterm2/
 karabiner/automatic_backups/
+kitty/theme.local.conf
 lazygit/state.yml
 lnav/
 npm/
 NuGet/
-nvim/dotenv.json
 nvim/lua/remote/lazy-lock.json
 
 homebrew/trust.json.lock
@@ -70,4 +76,5 @@ tmux/tmux.digests
 uv/uv.toml
 wget/
 yasb/yasb.log
+zsh/.zshenv
 zsh/rc.private/

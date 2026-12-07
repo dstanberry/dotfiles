@@ -1,12 +1,4 @@
-# Print a tagged status line; red messages go to stderr.
-# Usage: _terminfo_log <color> <message...>
-_terminfo_log() {
-  local -r color=$1; shift
-  local -i fd=1
-  [[ $color == red ]] && fd=2
-  print -u $fd -nP -- "%F{$color}[terminfo]%f "
-  print -u $fd -r -- "$*"
-}
+(( $+functions[print_status] )) || autoload -Uz ${${(%):-%x}:A:h:h}/zsh/site-functions/print_status
 
 # Compile modern terminfo entries (truecolor, OSC 104, tmux) into
 # $XDG_DATA_HOME/terminfo. Sources definitions from Homebrew ncurses when
@@ -30,12 +22,12 @@ update_terminfo() {
   local tic=/usr/bin/tic
   [[ -x $tic ]] || tic=${commands[tic]:-}
   if [[ -z $tic ]]; then
-    _terminfo_log red "tic not found; install ncurses first."
+    print_status error terminfo "tic not found; install ncurses first."
     return 1
   fi
 
   if [[ ! $("$tic" -V 2>/dev/null) =~ '[0-9]+\.[0-9]+' ]]; then
-    _terminfo_log red "Could not determine ncurses version from $tic."
+    print_status error terminfo "Could not determine ncurses version from $tic."
     return 1
   fi
   local -r ver=$MATCH
@@ -50,7 +42,7 @@ update_terminfo() {
     local cmd
     for cmd in curl gunzip; do
       if (( ! $+commands[$cmd] )); then
-        _terminfo_log red "Homebrew ncurses not found and '$cmd' is unavailable."
+        print_status error terminfo "Homebrew ncurses not found and '$cmd' is unavailable."
         return 1
       fi
     done
@@ -64,19 +56,19 @@ update_terminfo() {
     local -r src=$tmpdir/terminfo.src
 
     if [[ -x $infocmp ]]; then
-      _terminfo_log blue "Extracting definitions from Homebrew ncurses ($ncdir)..."
+      print_status info terminfo "Extracting definitions from Homebrew ncurses ($ncdir)..."
       # One name per call: given several names, infocmp compares instead of dumping
       local term
       for term in $terms; do
         $infocmp -x -A $ncdir/share/terminfo $term
       done > $src
     else
-      _terminfo_log blue "Downloading $url..."
+      print_status info terminfo "Downloading $url..."
       curl -fsSL $url | gunzip -c > $src
     fi
 
     if (( patch_pairs )); then
-      _terminfo_log yellow "ncurses $ver (< 6.1) via $tic; patching pairs#0x10000 -> pairs#32767."
+      print_status warn terminfo "ncurses $ver (< 6.1) via $tic; patching pairs#0x10000 -> pairs#32767."
       local content
       content=$(<$src)
       print -r -- ${content//'pairs#0x10000'/pairs#32767} > $src
@@ -84,7 +76,7 @@ update_terminfo() {
 
     mkdir -p -- $outdir
     $tic -x -e ${(j:,:)terms} -o $outdir $src
-    _terminfo_log green "Compiled ${(j:, :)terms} into $outdir (ncurses $ver)."
+    print_status ok terminfo "Compiled ${(j:, :)terms} into $outdir (ncurses $ver)."
   } always {
     rm -rf -- $tmpdir
   }

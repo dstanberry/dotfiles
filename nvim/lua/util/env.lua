@@ -14,7 +14,7 @@ end
 
 ---Utility function to load machine-specific overrides that can disable various configuration options/settings
 function M.load_settings()
-  local file = ds.fs.read(vim.fs.joinpath(vim.fn.stdpath "config", "dotenv.json"), "r")
+  local file = ds.fs.read(vim.fs.joinpath(vim.env.XDG_CONFIG_HOME, "dotenv.json"), "r")
   vim.g.ds_env = file and vim.json.decode(file) or {}
 end
 

@@ -1,0 +1,17 @@
+# print a status line; warn and error go to stderr.
+# usage: print_status <info|ok|warn|error> <tag> <message...>
+emulate -L zsh
+
+local symbol color
+local -i fd=1
+case $1 in
+  info) symbol='•' color=34 ;;
+  ok) symbol='✓' color=32 ;;
+  warn) symbol='!' color=33 fd=2 ;;
+  error) symbol='✗' color=31 fd=2 ;;
+  *) print -u2 -r -- "print_status: unknown level: $1"; return 2 ;;
+esac
+
+local prefix="$symbol [$2]"
+[[ -t $fd && -z ${NO_COLOR-} ]] && prefix=$'\e['"${color}m$prefix"$'\e[0m'
+print -u $fd -r -- "$prefix ${*:3}"

@@ -1,7 +1,7 @@
 ---@diagnostic disable: inject-field
-local wezterm = require "wezterm" --[[@as wezterm]]
-local tabs = require "tabs"
 local keys = require "keys"
+local tabs = require "tabs"
+local wezterm = require "wezterm" --[[@as wezterm]]
 local config = wezterm.config_builder()
 
 if wezterm.target_triple:find "windows" then
@@ -35,9 +35,31 @@ config.debug_key_events = true
 config.max_fps = 144
 
 ---@diagnostic disable-next-line: inject-field
-config.color_scheme_dirs = { wezterm.home_dir .. "/colors" }
-config.color_scheme = "kdark"
-wezterm.add_to_config_reload_watch_list(config.color_scheme_dirs[1] .. config.color_scheme .. ".toml")
+config.color_scheme_dirs = { wezterm.config_dir .. "/colors" }
+-- theme priority: DS_THEME, then dotenv.json, then kdark
+local dotenv = (os.getenv "XDG_CONFIG_HOME" or wezterm.home_dir .. "/.config") .. "/dotenv.json"
+local function dotenv_theme()
+  local file = io.open(dotenv)
+  if not file then return end
+  local ok, env = pcall(wezterm.json_parse, file:read "*a")
+  file:close()
+  if ok and type(env) == "table" and type(env.theme) == "string" then return env.theme end
+end
+local function color_scheme()
+  local name = os.getenv "DS_THEME" or dotenv_theme() or "kdark"
+
+  -- catppuccin schemes are builtin, e.g. "Catppuccin Mocha"
+  local flavor = name:match "^catppuccin%-(%l+)$"
+  if flavor then return "Catppuccin " .. flavor:gsub("^%l", string.upper) end
+
+  local custom = io.open(config.color_scheme_dirs[1] .. "/" .. name .. ".toml")
+  if not custom then return "kdark" end
+  custom:close()
+  return name
+end
+config.color_scheme = color_scheme()
+wezterm.add_to_config_reload_watch_list(dotenv)
+wezterm.add_to_config_reload_watch_list(config.color_scheme_dirs[1] .. "/" .. config.color_scheme .. ".toml")
 
 config.font = wezterm.font_with_fallback { { family = "Cartograph CF", weight = "Light" } }
 config.font_size = 10

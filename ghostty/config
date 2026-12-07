@@ -10,6 +10,7 @@ adjust-underline-thickness = 2
 # Theme
 background-opacity = 1
 theme = kdark
+config-file = ?theme.local
 window-theme = dark
 
 # Keybinds

@@ -5,7 +5,7 @@ cargo() {
   case "$1" in
     load)
       [ "$EUID" -eq 0 ] && {
-        echo "cargo load is not supported for root user"
+        print_status error cargo "load is not supported for root user"
         exit 1
       }
       while IFS= read -r line; do
@@ -32,7 +32,7 @@ clean_hist() {
 # interactively delete file(s) by name
 del() {
   emulate -L zsh
-  [ $# -gt 0 ] || { echo "error: at least one argument is required"; return 1; }
+  [ $# -gt 0 ] || { print_status error del "at least one argument is required"; return 1; }
   local filename=$1
   [[ $filename == .* ]] && filename=${filename/#/\\}
   [ $# -eq 2 ] && { fd "^${filename}$" "$2" -tf -X rm -i; return; }
@@ -71,7 +71,7 @@ gem() {
   case "$1" in
     load)
       [ "$EUID" -eq 0 ] && {
-        echo "gem load is not supported for root user"
+        print_status error gem "load is not supported for root user"
         exit 1
       }
       while IFS= read -r line; do
@@ -107,7 +107,7 @@ git() {
       linker="$(command git rev-parse --path-format=absolute \
         --git-common-dir)/hooks/link-assets.sh"
       [ -x "$linker" ] || {
-        echo "wt-sync: linker not found or not executable: $linker" >&2
+        print_status error wt-sync "linker not found or not executable: $linker"
         return 1
       }
       "$linker" "${2:-$PWD}"; return ;;
@@ -125,7 +125,7 @@ go() {
   case "$1" in
     load)
       [ "$EUID" -eq 0 ] && {
-        echo "go load is not supported for root user"
+        print_status error go "load is not supported for root user"
         exit 1
       }
       while IFS= read -r line; do
@@ -138,13 +138,13 @@ go() {
 
 # print response headers, following redirects.
 hops() {
-  [ $# -eq 1 ] || { echo "error: need a host"; return 1; }
+  [ $# -eq 1 ] || { print_status error hops "need a host"; return 1; }
   curl -sSL -D - "$1" -o /dev/null
 }
 
 # inspect a single HTTP hop without following redirects.
 hop() {
-  [ $# -ge 1 ] || { echo "error: need a url"; return 1; }
+  [ $# -ge 1 ] || { print_status error hop "need a url"; return 1; }
   curl -vks "$@" 2>&1
 }
 
@@ -172,7 +172,7 @@ luarocks() {
         wanted+="$line"
       done < "$PKG"
       if (( ${#missing} == 0 )); then
-        echo "luarocks: all requested rocks already installed"
+        print_status ok luarocks "all requested rocks already installed"
         return 0
       fi
       local rockspec
@@ -190,7 +190,7 @@ luarocks() {
         echo '}'
         echo 'build = { type = "builtin" }'
       } > "$rockspec"
-      echo "luarocks: installing missing (${#missing}) via single rockspec"
+      print_status info luarocks "installing missing (${#missing}) via single rockspec"
       command luarocks \
           --lua-version="$LUA_VERSION" \
           --tree="$TREE" \
@@ -235,7 +235,7 @@ npm() {
   case "$1" in
     load)
       [ "$EUID" -eq 0 ] && {
-        echo "npm load is not supported for root user"
+        print_status error npm "load is not supported for root user"
         exit 1
       }
       while IFS= read -r line; do
@@ -271,7 +271,7 @@ rg() {
 ssl() {
   emulate -L zsh
   [ $# -gt 0 ] || {
-    echo "error: a host argument is required"
+    print_status error ssl "a host argument is required"
     return 1
   }
   local REMOTE=$1

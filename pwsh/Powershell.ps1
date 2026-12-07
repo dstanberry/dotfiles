@@ -92,6 +92,7 @@ $null = New-Module ds {
 		"Invoke-FuzzyPullRequest"
 		"Invoke-ProjectSwitcher"
 		"Set-LocationEx"
+		"Set-DsTheme"
 		"Invoke-EvalCache"
 		"Clear-EvalCache"
 	)

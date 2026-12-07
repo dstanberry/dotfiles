@@ -80,9 +80,6 @@ zstyle ':completion:*:complete:(cd|pushd):*' tag-order 'local-directories named-
 # enable keyboard navigation of completions in menu
 zstyle ':completion:*' menu select
 
-# colorize directores and files in completion menu
-zstyle ':completion:*:default' list-colors ${(s.:.)LS_COLORS}
-
 # define completion cache file location
 zstyle ':completion::complete:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
 
@@ -135,6 +132,7 @@ VIM_CONFIG_HOME="${CONFIG_HOME}/vim"
 # include custom defined functions
 fpath=(${ZSH_CONFIG_HOME}/site-functions "${fpath[@]}")
 autoload __helpers && __helpers
+autoload -Uz print_status
 
 # ensure zsh cache dir exists
 if [ ! -d "${HOME}"/.cache/zsh ]; then
@@ -371,16 +369,24 @@ test -s "${ZSH_CONFIG_HOME}/plugins/evalcache.zsh" \
 # enable dircolors if it is available
 if hash vivid 2> /dev/null; then
   if test -r "${CONFIG_HOME}"/vivid; then
+    # the theme is an argument so that it is part of the cache key
     _ls_colors() {
-      echo "LS_COLORS='$(vivid generate kdark)';\nexport LS_COLORS"
+      local colors
+      # vivid names the default tokyonight style 'tokyonight-night'
+      colors="$(vivid generate "${1/%tokyonight/tokyonight-night}" 2> /dev/null)" \
+        || colors="$(vivid generate kdark)"
+      print -r -- "LS_COLORS='$colors'; export LS_COLORS"
     }
-    _evalcache _ls_colors
+    _evalcache _ls_colors "${DS_THEME:-kdark}"
   fi
 elif hash dircolors 2> /dev/null; then
   test -r "${CONFIG_HOME}"/shared/dircolors \
     && _evalcache dircolors -b "${CONFIG_HOME}"/shared/dircolors \
     || _evalcache dircolors -b
 fi
+
+# colorize directores and files in completion menu
+zstyle ':completion:*:default' list-colors ${(s.:.)LS_COLORS}
 
 ###############################################################
 # Workspace

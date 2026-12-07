@@ -441,6 +441,36 @@
         "unfocusedFrame": null,
         "useMica": false
       }
+    },
+    {
+      "name": "Tokyo Night",
+      "tab": {
+        "background": "#1A1B26FF",
+        "showCloseButton": "always",
+        "unfocusedBackground": null
+      },
+      "tabRow": {
+        "background": "#16161EFF",
+        "unfocusedBackground": "#0C0E14FF"
+      },
+      "window": {
+        "applicationTheme": "dark"
+      }
+    },
+    {
+      "name": "Tokyo Night Storm",
+      "tab": {
+        "background": "#24283BFF",
+        "showCloseButton": "always",
+        "unfocusedBackground": null
+      },
+      "tabRow": {
+        "background": "#1F2335FF",
+        "unfocusedBackground": "#1D202FFF"
+      },
+      "window": {
+        "applicationTheme": "dark"
+      }
     }
   ]
 }

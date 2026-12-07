@@ -4,6 +4,9 @@ export XDG_CACHE_HOME="$HOME/.cache"
 # define XDG_CONFIG_HOME
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
+# define DS_THEME (persisted in .zshenv by ds-theme)
+export DS_THEME="${DS_THEME:-kdark}"
+
 # define XDG_DATA_HOME
 export XDG_DATA_HOME="$HOME/.local/share"
 
@@ -86,6 +89,14 @@ export ZK_NOTEBOOK_DIR="${HOME}/Documents/_notes/zettelkasten/vault"
 # define location of eza config
 if hash eza 2> /dev/null; then
   export EZA_CONFIG_DIR="${CONFIG_HOME}/eza"
+  # default theme link, until ds-theme chooses one
+  [[ -e "${EZA_CONFIG_DIR}/theme.yml" ]] || ln -sfn kdark.yml "${EZA_CONFIG_DIR}/theme.yml"
+fi
+
+if hash btop 2> /dev/null; then
+  # default theme link for btop, until ds-theme chooses one
+  [[ -e "${CONFIG_HOME}/btop/themes/current.theme" ]] \
+    || ln -sfn kdark.theme "${CONFIG_HOME}/btop/themes/current.theme"
 fi
 
 # (no direct export) load angular completions when available
@@ -192,13 +203,13 @@ if hash fzf 2> /dev/null; then
     --color=input-border:#bf616a \
     --color=label:#bf616a:bold \
     --color=marker:#90718a
-    --color=pointer:#b8bec9 \
+  --color=pointer:#b8bec9 \
     --color=preview-bg:#1f2021 \
     --color=preview-border:#1f2021 \
     --color=preview-scrollbar:#3a3c3d \
     --color=prompt:#97b182:bold \
     --color=scrollbar:#373737 \
-    --color=spinner:#5f8f9d"
+  --color=spinner:#5f8f9d"
 
   fzf_tokyonight=" \
     --color=bg+:#283457 \
@@ -270,7 +281,7 @@ if hash fzf 2> /dev/null; then
     --marker=\"\" \
     --scrollbar=\"▌▐\" \
     --color=dark \
-    ${fzf_kdark}"
+    ${(P)${:-fzf_${DS_THEME//-/_}}:-${fzf_kdark}}"
 
   unset fzf_kdark
   unset fzf_tokyonight fzf_tokyonight_storm
@@ -309,6 +320,9 @@ fi
 # define configuration path for bat
 if hash bat 2> /dev/null; then
   export BAT_CONFIG_PATH="${CONFIG_HOME}/bat/bat.conf"
+  unset BAT_THEME
+  test -f "${CONFIG_HOME}/bat/themes/${DS_THEME}.tmTheme" \
+    && export BAT_THEME="$DS_THEME"
 fi
 
 # define configuration path for rust-cargo
