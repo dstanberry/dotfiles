@@ -1,107 +1,386 @@
 colors:
-  rose0: 'cd8d88'
-  rose1: 'e4c1be'
-  magenta0: '90718a'
-  magenta1: 'b48ead'
-  magenta2: 'c49fc0'
-  purple0: '94628a'
-  purple1: 'ac72a0'
-  red0: 'db4b4b'
-  red1: 'bf616a'
-  red2: 'e5747f'
-  orange0: 'd08770'
-  orange1: 'e29b7c'
-  yellow0: 'd3b67d'
-  yellow1: 'ddc380'
-  yellow2: 'ebcb8b'
-  green0: '7f966d'
-  green1: '97b182'
-  cyan0: '5d8a7f'
-  cyan1: '7ab5a5'
-  aqua0: '5f8f9d'
-  aqua1: '77b3c5'
-  blue0: '516882'
-  blue1: '6f8fb4'
-  fg0: 'b8bec9'
-  fg1: 'c9d1d9'
-  fg2: 'd8dee9'
-  overlay0: '6c7086'
-  overlay1: '7f849c'
-  overlay2: '9399b2'
-  gray0: '414145'
-  gray1: '59595e'
-  gray2: '3a3c3d'
+  # terminal palette
+  red: 'ansi:red'
+  yellow: 'ansi:yellow'
+  blue: 'ansi:blue'
+  cyan: 'ansi:cyan'
+  white: 'ansi:white'
+  bright_red: 'ansi:bright_red'
+  bright_green: 'ansi:bright_green'
+  bright_yellow: 'ansi:bright_yellow'
+  bright_white: 'ansi:bright_white'
+  # overrides: taken from nvim/lua/theme/palette/kdark.lua; a_b is an even mix of the two
   bg0: '1f2021'
-  bg1: '323233'
-  bg2: '373737'
+  blue0: '516882'
+  blue3: '90b4d9'
+  blue4_purple2: 'a08ebb'
+  cyan0_blue4: '799aaa'
+  cyan1: '7ab5a5'
+  gray1_gray2: '78787e'
+  gray2: '97979f'
+  green1_cyan1: '7ca589'
+  magenta3: 'c49fc0'
+  orange0_yellow2: 'c2976e'
+  orange2: 'e29b7c'
+  purple2: 'ac72a0'
+  red2_orange1: 'cc7d70'
+  red3_purple2: 'c27992'
+  rose1: 'cd8d88'
+  yellow3: 'ebcb8b'
+  yellow3_green3: 'c9c98f'
 core:
   normal_text: {}
   regular_file: {}
   reset_to_normal: {}
-  directory:
-    foreground: blue1
-  symlink:
-    foreground: magenta0
   multi_hard_link: {}
+  directory:
+    foreground: blue
+    font-style: bold
+  symlink:
+    foreground: cyan
+    font-style: italic
   fifo:
-    foreground: blue0
+    foreground: yellow
+    background: bg0
     font-style: italic
   socket:
-    foreground: yellow2
-    font-style: italic
+    foreground: magenta3
+    font-style: bold
   door:
-    foreground: yellow2
-    font-style: italic
+    foreground: magenta3
+    font-style: bold
   block_device:
-    foreground: aqua0
-    font-style: italic
+    foreground: bright_yellow
+    background: bg0
+    font-style: bold
   character_device:
-    foreground: yellow0
-    font-style: italic
+    foreground: bright_yellow
+    background: bg0
+    font-style: bold
   broken_symlink:
-    foreground: red2
+    foreground: bright_red
+    background: bg0
+    font-style: bold
   missing_symlink_target:
-    foreground: red2
-  setuid: {}
-  setgid: {}
-  file_with_capability: {}
-  sticky_other_writable: {}
-  other_writable: {}
-  sticky: {}
+    foreground: bright_red
+    background: bg0
+    font-style: italic
+  setuid:
+    foreground: bright_white
+    background: red
+    font-style: bold
+  setgid:
+    foreground: bg0
+    background: yellow3
+    font-style: bold
+  file_with_capability:
+    foreground: bg0
+    background: bright_red
+    font-style: bold
+  sticky_other_writable:
+    foreground: bg0
+    background: bright_green
+    font-style: bold
+  other_writable:
+    foreground: blue
+    font-style: [bold, underline]
+  sticky:
+    foreground: bright_white
+    background: blue0
+    font-style: bold
   executable_file:
-    foreground: green0
+    foreground: bright_green
     font-style: bold
 text:
   special:
-    foreground: yellow1
-    font-style: underline
+    foreground: bright_yellow
+    font-style: bold
   todo:
+    foreground: orange2
     font-style: bold
   licenses:
-    foreground: overlay2
+    foreground: gray2
+    font-style: italic
   configuration:
-    foreground: yellow1
+    foreground: yellow
+    font-style: italic
+    json:
+      foreground: yellow3_green3
+      font-style: italic
+    toml:
+      foreground: red2_orange1
+      font-style: italic
+    yaml:
+      foreground: red2_orange1
+      font-style: italic
+    env:
+      foreground: yellow3
+      font-style: italic
+    dockerfile:
+      foreground: blue3
+      font-style: bold
+    nix:
+      foreground: blue3
+      font-style: italic
+    system:
+      foreground: orange2
+      font-style: italic
   other:
-    foreground: yellow1
+    foreground: white
+    font-style: bold
 markup:
-  foreground: yellow1
+  foreground: bright_white
+  font-style: bold
+  web:
+    foreground: red2_orange1
+    font-style: bold
+  markdown:
+    foreground: cyan0_blue4
+    font-style: bold
 programming:
   source:
-    foreground: green1
-  tooling:
     foreground: cyan1
+    font-style: bold
+    astro:
+      foreground: red2_orange1
+      font-style: bold
+    clojure:
+      foreground: red2_orange1
+      font-style: bold
+    csharp:
+      foreground: blue4_purple2
+      font-style: bold
+    css:
+      foreground: blue4_purple2
+      font-style: bold
+    cxx:
+      foreground: blue3
+      font-style: bold
+    d:
+      foreground: red2_orange1
+      font-style: bold
+    dart:
+      foreground: cyan1
+      font-style: bold
+    elixir:
+      foreground: blue4_purple2
+      font-style: bold
+    elm:
+      foreground: cyan
+      font-style: bold
+    emacs:
+      foreground: blue4_purple2
+      font-style: bold
+    erlang:
+      foreground: red2_orange1
+      font-style: bold
+    fortran:
+      foreground: blue4_purple2
+      font-style: bold
+    fsharp:
+      foreground: cyan0_blue4
+      font-style: bold
+    go:
+      foreground: cyan
+      font-style: bold
+    graphql:
+      foreground: red3_purple2
+      font-style: bold
+    groovy:
+      foreground: cyan0_blue4
+      font-style: bold
+    haskell:
+      foreground: blue4_purple2
+      font-style: bold
+    ipython:
+      foreground: orange2
+      font-style: bold
+    java:
+      foreground: orange0_yellow2
+      font-style: bold
+    javascript:
+      foreground: yellow3_green3
+      font-style: bold
+    julia:
+      foreground: blue4_purple2
+      font-style: bold
+    kotlin:
+      foreground: blue4_purple2
+      font-style: bold
+    latex:
+      foreground: cyan1
+      font-style: bold
+    less:
+      foreground: blue3
+      font-style: bold
+    lisp:
+      foreground: green1_cyan1
+      font-style: bold
+    lua:
+      foreground: blue3
+      font-style: bold
+    matlab:
+      foreground: red2_orange1
+      font-style: bold
+    mojo:
+      foreground: red2_orange1
+      font-style: bold
+    nim:
+      foreground: yellow3
+      font-style: bold
+    ocaml:
+      foreground: orange2
+      font-style: bold
+    odin:
+      foreground: blue3
+      font-style: bold
+    pascal:
+      foreground: yellow3_green3
+      font-style: bold
+    perl:
+      foreground: cyan0_blue4
+      font-style: bold
+    php:
+      foreground: blue4_purple2
+      font-style: bold
+    powershell:
+      foreground: blue3
+      font-style: bold
+    python:
+      foreground: blue3
+      font-style: bold
+    r:
+      foreground: blue3
+      font-style: bold
+    ruby:
+      foreground: red2_orange1
+      font-style: bold
+    rust:
+      foreground: orange2
+      font-style: bold
+    sass:
+      foreground: red3_purple2
+      font-style: bold
+    scala:
+      foreground: red2_orange1
+      font-style: bold
+    shell:
+      foreground: bright_green
+      font-style: bold
+    sql:
+      foreground: orange0_yellow2
+      font-style: bold
+    svelte:
+      foreground: red2_orange1
+      font-style: bold
+    swift:
+      foreground: red2_orange1
+      font-style: bold
+    tcl:
+      foreground: yellow3
+      font-style: bold
+    terraform:
+      foreground: blue4_purple2
+      font-style: bold
+    typescript:
+      foreground: blue3
+      font-style: bold
+    v:
+      foreground: blue3
+      font-style: bold
+    vala:
+      foreground: blue4_purple2
+      font-style: bold
+    viml:
+      foreground: green1_cyan1
+      font-style: bold
+    vue:
+      foreground: green1_cyan1
+      font-style: bold
+    zig:
+      foreground: yellow
+      font-style: bold
+    diff:
+      foreground: rose1
+      font-style: italic
+  tooling:
+    foreground: gray2
+    font-style: italic
+    vcs:
+      foreground: gray2
+      font-style: italic
+      git:
+        foreground: red2_orange1
+        font-style: italic
+    build:
+      foreground: orange2
+      font-style: bold
+      cmake:
+        foreground: red2_orange1
+        font-style: bold
+      make:
+        foreground: cyan0_blue4
+        font-style: bold
+    packaging:
+      foreground: orange2
+      font-style: bold
+      dotnet:
+        foreground: blue4_purple2
+        font-style: bold
     continuous-integration:
-      foreground: green1
+      foreground: cyan1
+      font-style: italic
 media:
-  foreground: rose0
+  foreground: rose1
+  font-style: italic
+  image:
+    foreground: bright_yellow
+    font-style: italic
+  audio:
+    foreground: bright_green
+    font-style: italic
+  video:
+    foreground: bright_red
+    font-style: italic
+  fonts:
+    foreground: gray2
+    font-style: italic
+  3d:
+    foreground: purple2
+    font-style: italic
 office:
-  foreground: red1
-archives:
-  foreground: aqua0
-  font-style: underline
-executable:
-  foreground: red1
+  foreground: bright_white
   font-style: bold
+  pdf:
+    foreground: red2_orange1
+    font-style: bold
+  word:
+    foreground: blue3
+    font-style: bold
+  spreadsheet:
+    foreground: green1_cyan1
+    font-style: bold
+  presentation:
+    foreground: red2_orange1
+    font-style: bold
+archives:
+  foreground: magenta3
+  font-style: underline
+  packages:
+    foreground: magenta3
+    font-style: underline
+  images:
+    foreground: purple2
+    font-style: underline
+executable:
+  foreground: bright_green
+  font-style: bold
+  library:
+    foreground: cyan
+    font-style: italic
+  linux:
+    foreground: cyan
+    font-style: italic
 unimportant:
-  foreground: gray0
+  foreground: gray1_gray2
   font-style: italic
