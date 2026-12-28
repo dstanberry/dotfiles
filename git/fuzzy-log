@@ -1,11 +1,19 @@
 #!/bin/sh
 
 git_fuzzy_log() {
+  # $1 is what to run for the commit picked on the current line
+  commit_preview() {
+    # shellcheck disable=SC2016
+    printf 'f() {
+    set -- $(echo -- "$@" | grep -o "[a-f0-9]\\{7\\}")
+    [ $# -eq 0 ] || %s
+  }; f {}' "$1"
+  }
+
   # shellcheck disable=SC2016
-  PREVIEW_COMMAND='f() {
-    set -- $(echo -- "$@" | grep -o "[a-f0-9]\{7\}")
-    [ $# -eq 0 ] || git show --color=always $1 | delta 
-  }; f {}'
+  PATCH_COMMAND='git show --color=always --format= $1 | delta'
+  # shellcheck disable=SC2016
+  STAT_COMMAND='git show --color=always --stat --format=fuller $1'
 
   ENTER_COMMAND='(grep -o "[a-f0-9]\{7\}" | head -1 |
     xargs -I % sh -c "git show --color=always % | delta") << "FZF-EOF"
@@ -17,7 +25,9 @@ git_fuzzy_log() {
   git log --graph --color=always \
     --format='%C(auto)%h %an %C(blue)%s %C(magenta)%cr' $@ \
     | fzf --height=100% --no-sort --tiebreak=index --exit-0 \
-      --preview "${PREVIEW_COMMAND}" --bind "enter:execute:${ENTER_COMMAND}"
+      --preview "$(commit_preview "$PATCH_COMMAND")" \
+      --preview2 "$(commit_preview "$STAT_COMMAND")" --preview2-window 40% \
+      --bind "enter:execute:${ENTER_COMMAND}"
 }
 
 git_fuzzy_log "@"

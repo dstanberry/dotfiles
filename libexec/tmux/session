@@ -58,9 +58,10 @@ _pick_directory() {
     --reverse --border-label ' Sessions ' \
   --preview '(glow -s dark {1}/README.md || \
           bat --style=plain {1}/README.md || \
-          cat {1}/README.md || \
-          eza -lh --color=always --icons --git {1} || \
-          ls -lh {1}) 2> /dev/null'
+          cat {1}/README.md) 2> /dev/null' \
+  --preview2 '(eza -lh --color=always --icons --git {1} || \
+          ls -lh {1}) 2> /dev/null' \
+  --preview2-window 40%
 }
 
 _show_scrollback() {

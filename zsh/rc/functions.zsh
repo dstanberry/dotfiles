@@ -100,7 +100,8 @@ git() {
       local wt_path
       wt_path=$(git worktree list | fzf --exit-0 --no-multi \
         --header="Switch worktree" \
-        --preview="git graph -50 --color=always" | awk '{print $1}')
+        --preview="git -C {1} graph -50 --color=always" \
+        --preview2="git -C {1} -c color.status=always status -sb" | awk '{print $1}')
       [ -d "$wt_path" ] && cd "$wt_path"; return ;;
     wt-sync)
       local linker
