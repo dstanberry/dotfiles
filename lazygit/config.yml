@@ -8,7 +8,8 @@ git:
   autoRefresh: true
   disableForcePushing: false
   overrideGpg: true
-  skipHookPrefix: WIP
+  skipHookPrefixes:
+    - WIP
   commit:
     signOff: false
   log:
@@ -70,8 +71,8 @@ keybinding:
   universal:
     createRebaseOptionsMenu: "X"
     remove: "x"
-    scrollDownMain: "<c-d>"
-    scrollUpMain: "<c-f>"
+    scrollDownMain: ["<c-d>", J]
+    scrollUpMain: ["<c-f>", K, <ctrl+u>]
   files:
     toggleTreeView: "-"
 os:
