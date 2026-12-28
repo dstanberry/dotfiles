@@ -4,7 +4,7 @@ export XDG_CACHE_HOME="$HOME/.cache"
 # define XDG_CONFIG_HOME
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
-# define DS_THEME (persisted in .zshenv by ds-theme)
+# define DS_THEME (persisted in .zshenv by set-theme)
 export DS_THEME="${DS_THEME:-kdark}"
 
 # define XDG_DATA_HOME
@@ -89,12 +89,12 @@ export ZK_NOTEBOOK_DIR="${HOME}/Documents/_notes/zettelkasten/vault"
 # define location of eza config
 if hash eza 2> /dev/null; then
   export EZA_CONFIG_DIR="${CONFIG_HOME}/eza"
-  # default theme link, until ds-theme chooses one
+  # default theme link, until set-theme chooses one
   [[ -e "${EZA_CONFIG_DIR}/theme.yml" ]] || ln -sfn kdark.yml "${EZA_CONFIG_DIR}/theme.yml"
 fi
 
 if hash btop 2> /dev/null; then
-  # default theme link for btop, until ds-theme chooses one
+  # default theme link for btop, until set-theme chooses one
   [[ -e "${CONFIG_HOME}/btop/themes/current.theme" ]] \
     || ln -sfn kdark.theme "${CONFIG_HOME}/btop/themes/current.theme"
 fi

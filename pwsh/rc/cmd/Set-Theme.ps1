@@ -1,4 +1,4 @@
-function Set-DsTheme {
+function Set-Theme {
 	# switch the color theme of this machine; without a name, pick one with fzf
 	# (or re-apply the stored one when there is no fzf or terminal)
 	param([string]$Name)
@@ -122,9 +122,9 @@ function Set-DsTheme {
 		}
 	}
 
-	Write-Status ok ds-theme "theme set to $Name"
+	Write-Status ok set-theme "theme set to $Name"
 	if ($missing.Count -gt 0) {
-		Write-Status info ds-theme "no $Name theme for: $(($missing | Sort-Object -Unique) -join ', ') (using kdark)"
+		Write-Status info set-theme "no $Name theme for: $(($missing | Sort-Object -Unique) -join ', ') (using kdark)"
 	}
-	Write-Status info ds-theme "open a new terminal to pick up the theme"
+	Write-Status info set-theme "open a new terminal to pick up the theme"
 }

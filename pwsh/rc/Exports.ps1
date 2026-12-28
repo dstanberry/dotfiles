@@ -2,7 +2,7 @@ $env:CONFIG_HOME = "$HOME\.config"
 $env:CACHE_HOME = "$env:TEMP"
 $env:DATA_HOME = "$env:APPDATA"
 
-# define DS_THEME (persisted as a User variable by Set-DsTheme)
+# define DS_THEME (persisted as a User variable by Set-Theme)
 if (-not $env:DS_THEME) { $env:DS_THEME = "kdark" }
 
 # define the default editor

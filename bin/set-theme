@@ -2,7 +2,7 @@
 
 # switch the color theme of this machine; without a name, pick one with fzf
 # (or re-apply the stored one when there is no fzf or terminal).
-# usage: ds-theme [name]
+# usage: set-theme [name]
 
 emulate -L zsh
 setopt err_exit no_unset pipe_fail
@@ -13,11 +13,11 @@ fpath=("$config/zsh/site-functions" $fpath)
 autoload -Uz +X print_status
 
 die() {
-  print_status error ds-theme "$1"
+  print_status error set-theme "$1"
   exit 1
 }
 
-(( $# <= 1 )) || die "usage: ds-theme [name]"
+(( $# <= 1 )) || die "usage: set-theme [name]"
 (( $+commands[git] && $+commands[jq] )) || die "git and jq are required"
 
 dotenv="$config/dotenv.json"
@@ -131,12 +131,12 @@ else
 fi
 print -rn -- "$content" >| "$zshenv"
 
-print_status ok ds-theme "theme set to $name"
-(( $#missing )) && print_status info ds-theme "no $name theme for: ${(j:, :)${(@o)missing}} (using kdark)"
+print_status ok set-theme "theme set to $name"
+(( $#missing )) && print_status info set-theme "no $name theme for: ${(j:, :)${(@o)missing}} (using kdark)"
 
 actual="$(env -i HOME="$HOME" zsh -c 'print -r -- ${DS_THEME-}')" || actual=""
 if [[ $actual != "$name" ]]; then
-  print_status warn ds-theme "a new zsh does not get DS_THEME=$name; it may not read $zshenv"
+  print_status warn set-theme "a new zsh does not get DS_THEME=$name; it may not read $zshenv"
 fi
 
-print_status info ds-theme "run 'exec zsh', restart tmux if running (popups keep old colors) and reload ghostty/kitty"
+print_status info set-theme "run 'exec zsh', restart tmux if running (popups keep old colors) and reload ghostty/kitty"
