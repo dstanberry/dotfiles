@@ -53,15 +53,19 @@ _pick_directory() {
     printf '%s\n%s\n' "$res_a" "$res_b" | sort -V | uniq
   }
 
+  # the listing is the fallback for the readme, and joins it below when there is one
+  local listing='eza -lh --color=always --icons --git {1} || ls -lh {1}'
+
   _get_session_dirs | fzf \
     --height='100%' \
     --reverse --border-label ' Sessions ' \
-  --preview '(glow -s dark {1}/README.md || \
+  --preview "(glow -s dark {1}/README.md || \
           bat --style=plain {1}/README.md || \
-          cat {1}/README.md) 2> /dev/null' \
-  --preview2 '(eza -lh --color=always --icons --git {1} || \
-          ls -lh {1}) 2> /dev/null' \
-  --preview2-window 40%
+          cat {1}/README.md || \
+          $listing) 2> /dev/null" \
+  --preview2 "($listing) 2> /dev/null" \
+  --preview2-window 40% --preview2-label ' Listing ' \
+  --bind 'focus:transform:test -f {1}/README.md && echo show-preview2 || echo hide-preview2'
 }
 
 _show_scrollback() {

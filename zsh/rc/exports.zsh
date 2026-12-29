@@ -274,6 +274,9 @@ if hash fzf 2> /dev/null; then
     --bind=ctrl-d:preview-down \
     --bind=ctrl-f:preview-up \
     --bind=alt-p:toggle-preview \
+    --bind=alt-P:toggle-preview2 \
+    --bind=alt-j:preview2-down \
+    --bind=alt-k:preview2-up \
     --bind=tab:toggle-out \
     --bind=shift-tab:toggle-in \
     --prompt=\" \" \

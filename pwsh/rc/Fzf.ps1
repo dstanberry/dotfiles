@@ -225,7 +225,7 @@ function Invoke-FuzzyPullRequest() {
 			--preview 'set GH_FORCE_TTY=%FZF_PREVIEW_COLUMNS%&& gh pr view --comments {1}' `
 			--preview-window up `
 			--preview2 'set GH_FORCE_TTY=%FZF_PREVIEW_COLUMNS%&& gh pr checks {1}' `
-			--preview2-window 40% `
+			--preview2-window 40% --preview2-label ' Checks ' `
 			--bind 'start:preview(echo Loading pull requests ...)+reload:set GH_FORCE_TTY=95%&& gh pr list --limit=1000' `
 			--bind 'load:transform:if "%FZF_TOTAL_COUNT%"=="0" echo become:echo No pull requests' `
 			--bind 'alt-b:execute-silent:gh pr view --web {1}' `

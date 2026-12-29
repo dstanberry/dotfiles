@@ -13,7 +13,7 @@ git_fuzzy_log() {
   # shellcheck disable=SC2016
   PATCH_COMMAND='git show --color=always --format= $1 | delta'
   # shellcheck disable=SC2016
-  STAT_COMMAND='git show --color=always --stat --format=fuller $1'
+  STAT_COMMAND='git show --color=always --stat $1'
 
   ENTER_COMMAND='(grep -o "[a-f0-9]\{7\}" | head -1 |
     xargs -I % sh -c "git show --color=always % | delta") << "FZF-EOF"
@@ -26,7 +26,7 @@ git_fuzzy_log() {
     --format='%C(auto)%h %an %C(blue)%s %C(magenta)%cr' $@ \
     | fzf --height=100% --no-sort --tiebreak=index --exit-0 \
       --preview "$(commit_preview "$PATCH_COMMAND")" \
-      --preview2 "$(commit_preview "$STAT_COMMAND")" --preview2-window 40% \
+      --preview2 "$(commit_preview "$STAT_COMMAND")" --preview2-window 40% --preview2-label ' Commit ' \
       --bind "enter:execute:${ENTER_COMMAND}"
 }
 
